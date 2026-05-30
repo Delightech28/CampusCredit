@@ -1,0 +1,6 @@
+{
+  "name": "CampusCredit",
+  "description": "An alternative credit scoring and micro-loan platform built specifically for Nigerian university students, powered by Gemini 2.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

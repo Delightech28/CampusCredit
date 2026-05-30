@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Details of active student and administrator accounts",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique Firebase Authentication UID" },
+        "full_name": { "type": "string", "description": "Student or Admin full name" },
+        "email": { "type": "string", "format": "email", "description": "University email address" },
+        "phone": { "type": "string", "description": "Active phone number" },
+        "university": { "type": "string", "description": "Enrolled Nigerian university/institution" },
+        "department": { "type": "string", "description": "Academic department or study course" },
+        "level": { "type": "string", "description": "Study level (100-500 or PG)" },
+        "student_id_url": { "type": "string", "description": "URL link to student raw photo identity card" },
+        "opay_wallet_id": { "type": "string", "description": "Verified beneficiary OPay account phone number" },
+        "handle": { "type": "string", "description": "Unique public handle" },
+        "role": { "type": "string", "enum": ["student", "admin"], "description": "Identity permissions level" },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp of account registration" },
+        "is_verified": { "type": "boolean", "description": "Review state verify status by system moderators" }
+      },
+      "required": ["uid", "full_name", "email", "phone", "university", "department", "level", "opay_wallet_id", "handle", "role", "created_at", "is_verified"]
+    },
+    "CreditProfile": {
+      "title": "Student Credit Profile",
+      "description": "Generated credit score details containing sub-pillar diagnostics computed via Gemini analyzer",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "description": "Associated user UID" },
+        "academic_score": { "type": "integer", "description": "Raw academic level score, max 35" },
+        "gig_score": { "type": "integer", "description": "Raw gig earnings history sub-score, max 35" },
+        "trust_score": { "type": "integer", "description": "Raw social network peer trust score, max 30" },
+        "total_score": { "type": "integer", "description": "Aggregated overall credit trust score, 0 to 100" },
+        "band": { "type": "string", "enum": ["CampusGold", "CampusSilver", "CampusBronze", "CampusNew"], "description": "Tier bracket qualification" },
+        "gemini_explanation": { "type": "string", "description": "AI-generated credit standing reasoning statement" },
+        "improvement_tips": { "type": "array", "items": { "type": "string" }, "description": "3 concrete actions to improve standing" },
+        "last_updated": { "type": "string", "format": "date-time", "description": "Timestamp of score audit recalculation" }
+      },
+      "required": ["user_id", "academic_score", "gig_score", "trust_score", "total_score", "band", "gemini_explanation", "improvement_tips", "last_updated"]
+    },
+    "Loan": {
+      "title": "Micro Loan Contract",
+      "description": "Record of a disbursed and managed student microcredit agreement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique credit ID" },
+        "user_id": { "type": "string", "description": "Borrowing student's UID" },
+        "amount": { "type": "number", "description": "Principal amount borrowed in NGN" },
+        "interest_rate": { "type": "number", "description": "Applied interest percentage (2%, 5%, 8%, etc)" },
+        "repayment_period": { "type": "integer", "description": "Weeks allowed for repayment: 2, 4, or 6" },
+        "total_repayable": { "type": "number", "description": "Sum of principal + interest to repay" },
+        "due_date": { "type": "string", "format": "date-time", "description": "Strict repayment limit timestamp" },
+        "status": { "type": "string", "enum": ["pending", "active", "repaid", "defaulted"], "description": "Status of the loan" },
+        "disbursed_at": { "type": "string", "format": "date-time", "description": "Timestamp of capital payment validation" },
+        "opay_reference": { "type": "string", "description": "Reference identifier of disbursement transaction" }
+      },
+      "required": ["id", "user_id", "amount", "interest_rate", "repayment_period", "total_repayable", "due_date", "status"]
+    },
+    "Vouch": {
+      "title": "Peer Vouch Guarantee",
+      "description": "Student-to-student reputation-staking guarantee record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique vouch identifier ID" },
+        "voucher_id": { "type": "string", "description": "Gaurandor student's UID" },
+        "recipient_id": { "type": "string", "description": "Borrower student's UID" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"], "description": "Staking state validation status" },
+        "created_at": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "voucher_id", "recipient_id", "status", "created_at"]
+    },
+    "GigRecord": {
+      "title": "Freelance Gig Record",
+      "description": "Student work logging evidence of digital service platform income",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique gig ID" },
+        "user_id": { "type": "string", "description": "Working student's UID" },
+        "platform": { "type": "string", "description": "Associated work platform (OPay, Fiverr, Upwork, Fiverr, etc)" },
+        "gig_title": { "type": "string", "description": "Description outline of completed task" },
+        "amount_earned": { "type": "number", "description": "Log payout in NGN" },
+        "completed_at": { "type": "string", "format": "date-time", "description": "Job resolution timestamp" },
+        "verified": { "type": "boolean", "description": "True if validation holds check" }
+      },
+      "required": ["id", "user_id", "platform", "gig_title", "amount_earned", "completed_at", "verified"]
+    },
+    "Transaction": {
+      "title": "Financial Transaction",
+      "description": "Disbursement or repayment execution ledger record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ledger transaction ID" },
+        "user_id": { "type": "string", "description": "Transacting user's UID" },
+        "type": { "type": "string", "enum": ["disbursement", "repayment"], "description": "Capital movement vector type" },
+        "amount": { "type": "number", "description": "NGN value executed" },
+        "reference": { "type": "string", "description": "Gateway reconciliation token" },
+        "status": { "type": "string", "enum": ["success", "failed", "pending"], "description": "Processing status" },
+        "created_at": { "type": "string", "format": "date-time", "description": "Execution timestamp" }
+      },
+      "required": ["id", "user_id", "type", "amount", "reference", "status", "created_at"]
+    },
+    "OtpSession": {
+      "title": "OTP Verification Session",
+      "description": "Encrypted session tokens for validation logins",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "description": "Target verified phone identifier" },
+        "otp_code": { "type": "string", "description": "Hashed password OTP" },
+        "expires_at": { "type": "string", "format": "date-time", "description": "Expiry time" },
+        "verified": { "type": "boolean", "description": "True if correctly solved" },
+        "attempts": { "type": "integer", "description": "Verification attempts count" }
+      },
+      "required": ["phone", "otp_code", "expires_at", "verified", "attempts"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Information storage about student register identities"
+    },
+    "credit_profiles/{userId}": {
+      "schema": "CreditProfile",
+      "description": "Scoring summaries generated via custom analytical models"
+    },
+    "loans/{loanId}": {
+      "schema": "Loan",
+      "description": "Disbursed and outstanding student loans ledger"
+    },
+    "vouches/{vouchId}": {
+      "schema": "Vouch",
+      "description": "Reputation tracking vouch structures linking campus users"
+    },
+    "gig_records/{gigId}": {
+      "schema": "GigRecord",
+      "description": "Verified student income declarations"
+    },
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Gateway accounting entries for ledger audits"
+    },
+    "otp_sessions/{sessionId}": {
+      "schema": "OtpSession",
+      "description": "Transient active MFA text codes for Termii/SMS fallback authorization"
+    }
+  }
+}
